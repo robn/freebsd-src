@@ -303,7 +303,7 @@ probe_zfs_currdev(uint64_t guid)
 	printf("Setting currdev to %s\n", devname);
 	init_zfs_boot_options(devname);
 
-	if (zfs_get_bootonce(&currdev, OS_BOOTONCE, buf, sizeof(buf)) == 0) {
+	if (zfs_get_bootonce(&currdev, FREEBSD_BOOTONCE, buf, sizeof(buf)) == 0) {
 		printf("zfs bootonce: %s\n", buf);
 		set_currdev(buf);
 		setenv("zfs-bootonce", buf, 1);

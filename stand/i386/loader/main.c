@@ -335,7 +335,7 @@ extract_currdev(void)
 		new_currdev.dd.d_dev = &zfs_dev;
 
 		if ((bootonce = malloc(VDEV_PAD_SIZE)) != NULL) {
-			if (zfs_get_bootonce(&new_currdev, OS_BOOTONCE_USED,
+			if (zfs_get_bootonce(&new_currdev, FREEBSD_BOOTONCE_USED,
 			    bootonce, VDEV_PAD_SIZE) == 0) {
 				setenv("zfs-bootonce", bootonce, 1);
 			}

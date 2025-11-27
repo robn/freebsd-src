@@ -161,7 +161,7 @@ load(const char *filepath, dev_info_t *devinfo, void **bufp, size_t *bufsize)
 		return (EFI_NOT_FOUND);
 	}
 
-	if (zfs_get_bootonce_spa(spa, OS_BOOTONCE, zfs_bootonce,
+	if (zfs_get_bootonce_spa(spa, FREEBSD_BOOTONCE, zfs_bootonce,
 	    sizeof(zfs_bootonce)) == 0) {
 		/*
 		 * If bootonce attribute is present, use it as root dataset.

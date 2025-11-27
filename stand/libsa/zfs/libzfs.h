@@ -33,6 +33,33 @@
 #include <crypto/intake.h>
 #endif
 
+
+#if SAFE_TO_INCLUDE_ZFS_H_HERE
+#include <sys/fs/zfs.h>
+#else
+/*
+ * XXX maybe this is the new sys/zfs_bootenv.h and its public, but not sure -
+ *     openzfs headers are chaotic either way, and I'm gonna churn them like
+ *     crazy over the next year. happy to take guidance here!
+ *       -- robn, 2025-11-27
+ */
+#define	ZFS_BE_VERSION		"version"
+enum zfs_bootenv_version {
+	ZFS_BE_VERSION_GRUBENV	= 0,
+	ZFS_BE_VERSION_NVLIST	= 1,
+};
+#define	ZFS_BE_GRUB_ENVMAP	"grub:envmap"
+#define	ZFS_BE_LOADER_FREEBSD	"freebsd"
+#define	ZFS_BE_BOOTONCE		"bootonce"
+#define	ZFS_BE_BOOTONCE_USED	"bootonce-used"
+#define	ZFS_BE_NVSTORE		"nvstore"
+#endif
+
+#define	FREEBSD_BOOTONCE	ZFS_BE_LOADER_FREEBSD ":" ZFS_BE_BOOTONCE
+#define	FREEBSD_BOOTONCE_USED	ZFS_BE_LOADER_FREEBSD ":" ZFS_BE_BOOTONCE_USED
+#define	FREEBSD_NVSTORE		ZFS_BE_LOADER_FREEBSD ":" ZFS_BE_NVSTORE
+
+
 #include "nvlist.h"
 
 #define	ZFS_MAXNAMELEN	256

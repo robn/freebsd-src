@@ -275,7 +275,7 @@ extract_currdev(void)
 	if (userboot_zfs_found) {
 		char buf[VDEV_PAD_SIZE];
 
-		if (zfs_get_bootonce(&zdev, OS_BOOTONCE, buf, sizeof(buf)) == 0) {
+		if (zfs_get_bootonce(&zdev, FREEBSD_BOOTONCE, buf, sizeof(buf)) == 0) {
 			printf("zfs bootonce: %s\n", buf);
 			set_currdev(buf);
 			setenv("zfs-bootonce", buf, 1);

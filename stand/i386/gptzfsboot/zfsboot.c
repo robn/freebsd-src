@@ -224,7 +224,7 @@ main(void)
 	if (bdev != NULL && bdev->dd.d_dev->dv_type == DEVT_ZFS) {
 		/* set up proper device name string for ZFS */
 		strncpy(boot_devname, devformat(&bdev->dd), sizeof (boot_devname));
-		if (zfs_get_bootonce(bdev, OS_BOOTONCE, cmd,
+		if (zfs_get_bootonce(bdev, FREEBSD_BOOTONCE, cmd,
 		    sizeof(cmd)) == 0) {
 			nvlist_t *benv;
 
@@ -240,7 +240,7 @@ main(void)
 				printf("zfs bootonce: %s\n", cmddup);
 
 			if (zfs_get_bootenv(bdev, &benv) == 0) {
-				nvlist_add_string(benv, OS_BOOTONCE_USED,
+				nvlist_add_string(benv, FREEBSD_BOOTONCE_USED,
 				    cmddup);
 				zfs_set_bootenv(bdev, benv);
 			}

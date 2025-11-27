@@ -898,7 +898,7 @@ zfs_nvstore_getter(void *vdev, const char *name, void **data)
 	if (spa->spa_bootenv == NULL)
 		return (ENXIO);
 
-	if (nvlist_find(spa->spa_bootenv, OS_NVSTORE, DATA_TYPE_NVLIST,
+	if (nvlist_find(spa->spa_bootenv, FREEBSD_NVSTORE, DATA_TYPE_NVLIST,
 	    NULL, &nv, NULL) != 0)
 		return (ENOENT);
 
@@ -932,7 +932,7 @@ zfs_nvstore_setter(void *vdev, int type, const char *name,
 	if (spa->spa_bootenv == NULL)
 		return (ENXIO);
 
-	if (nvlist_find(spa->spa_bootenv, OS_NVSTORE, DATA_TYPE_NVLIST,
+	if (nvlist_find(spa->spa_bootenv, FREEBSD_NVSTORE, DATA_TYPE_NVLIST,
 	    NULL, &nv, NULL) != 0) {
 		nv = nvlist_create(NV_UNIQUE_NAME);
 		if (nv == NULL)
@@ -1031,7 +1031,7 @@ zfs_nvstore_setter(void *vdev, int type, const char *name,
 	}
 
 	if (rv == 0) {
-		rv = nvlist_add_nvlist(spa->spa_bootenv, OS_NVSTORE, nv);
+		rv = nvlist_add_nvlist(spa->spa_bootenv, FREEBSD_NVSTORE, nv);
 		if (rv == 0) {
 			rv = zfs_set_bootenv(vdev, spa->spa_bootenv);
 		}
@@ -1105,7 +1105,7 @@ zfs_nvstore_setter_str(void *vdev, const char *type, const char *name,
 	if (spa->spa_bootenv == NULL)
 		return (ENXIO);
 
-	if (nvlist_find(spa->spa_bootenv, OS_NVSTORE, DATA_TYPE_NVLIST,
+	if (nvlist_find(spa->spa_bootenv, FREEBSD_NVSTORE, DATA_TYPE_NVLIST,
 	    NULL, &nv, NULL) != 0) {
 		nv = NULL;
 	}
@@ -1247,18 +1247,18 @@ zfs_nvstore_unset_impl(void *vdev, const char *name, bool unset_env)
 	if (spa->spa_bootenv == NULL)
 		return (ENXIO);
 
-	if (nvlist_find(spa->spa_bootenv, OS_NVSTORE, DATA_TYPE_NVLIST,
+	if (nvlist_find(spa->spa_bootenv, FREEBSD_NVSTORE, DATA_TYPE_NVLIST,
 	    NULL, &nv, NULL) != 0)
 		return (ENOENT);
 
 	rv = nvlist_remove(nv, name, DATA_TYPE_UNKNOWN);
 	if (rv == 0) {
 		if (nvlist_next_nvpair(nv, NULL) == NULL) {
-			rv = nvlist_remove(spa->spa_bootenv, OS_NVSTORE,
+			rv = nvlist_remove(spa->spa_bootenv, FREEBSD_NVSTORE,
 			    DATA_TYPE_NVLIST);
 		} else {
 			rv = nvlist_add_nvlist(spa->spa_bootenv,
-			    OS_NVSTORE, nv);
+			    FREEBSD_NVSTORE, nv);
 		}
 		if (rv == 0)
 			rv = zfs_set_bootenv(vdev, spa->spa_bootenv);
@@ -1408,7 +1408,7 @@ zfs_nvstore_iterate(void *vdev, int (*cb)(void *, void *))
 	if (spa->spa_bootenv == NULL)
 		return (ENXIO);
 
-	if (nvlist_find(spa->spa_bootenv, OS_NVSTORE, DATA_TYPE_NVLIST,
+	if (nvlist_find(spa->spa_bootenv, FREEBSD_NVSTORE, DATA_TYPE_NVLIST,
 	    NULL, &nv, NULL) != 0)
 		return (ENOENT);
 
@@ -1445,10 +1445,10 @@ zfs_attach_nvstore(void *vdev)
 	if ((spa = spa_find_by_dev(dev)) == NULL)
 		return (ENXIO);
 
-	rv = nvlist_find(spa->spa_bootenv, BOOTENV_VERSION, DATA_TYPE_UINT64,
+	rv = nvlist_find(spa->spa_bootenv, ZFS_BE_VERSION, DATA_TYPE_UINT64,
 	    NULL, &version, NULL);
 
-	if (rv != 0 || version != VB_NVLIST) {
+	if (rv != 0 || version != ZFS_BE_VERSION_NVLIST) {
 		return (ENXIO);
 	}
 

@@ -1774,10 +1774,10 @@ vdev_write_bootenv(vdev_t *vdev, nvlist_t *nvl)
 	if (nvl->nv_size > sizeof(be->vbe_bootenv))
 		return (E2BIG);
 
-	version = VB_RAW;
+	version = ZFS_BE_VERSION_GRUBENV;
 	nvp = vdev_read_bootenv(vdev);
 	if (nvp != NULL) {
-		nvlist_find(nvp, BOOTENV_VERSION, DATA_TYPE_UINT64, NULL,
+		nvlist_find(nvp, ZFS_BE_VERSION, DATA_TYPE_UINT64, NULL,
 		    &version, NULL);
 		nvlist_destroy(nvp);
 	}
@@ -1788,16 +1788,16 @@ vdev_write_bootenv(vdev_t *vdev, nvlist_t *nvl)
 
 	be->vbe_version = version;
 	switch (version) {
-	case VB_RAW:
+	case ZFS_BE_VERSION_GRUBENV:
 		/*
 		 * If there is no envmap, we will just wipe bootenv.
 		 */
-		nvlist_find(nvl, GRUB_ENVMAP, DATA_TYPE_STRING, NULL,
+		nvlist_find(nvl, ZFS_BE_GRUB_ENVMAP, DATA_TYPE_STRING, NULL,
 		    be->vbe_bootenv, NULL);
 		rv = 0;
 		break;
 
-	case VB_NVLIST:
+	case ZFS_BE_VERSION_NVLIST:
 		nv.nv_header = nvl->nv_header;
 		nv.nv_asize = nvl->nv_asize;
 		nv.nv_size = nvl->nv_size;
@@ -1863,7 +1863,7 @@ vdev_read_bootenv(vdev_t *vdev)
 
 	be->vbe_version = be64toh(be->vbe_version);
 	switch (be->vbe_version) {
-	case VB_RAW:
+	case ZFS_BE_VERSION_GRUBENV:
 		/*
 		 * we have textual data in vbe_bootenv, create nvlist
 		 * with key "envmap".
@@ -1871,17 +1871,17 @@ vdev_read_bootenv(vdev_t *vdev)
 		benv = nvlist_create(NV_UNIQUE_NAME);
 		if (benv != NULL) {
 			if (*be->vbe_bootenv == '\0') {
-				nvlist_add_uint64(benv, BOOTENV_VERSION,
-				    VB_NVLIST);
+				nvlist_add_uint64(benv, ZFS_BE_VERSION,
+				    ZFS_BE_VERSION_NVLIST);
 				break;
 			}
-			nvlist_add_uint64(benv, BOOTENV_VERSION, VB_RAW);
+			nvlist_add_uint64(benv, ZFS_BE_VERSION, ZFS_BE_VERSION_GRUBENV);
 			be->vbe_bootenv[sizeof (be->vbe_bootenv) - 1] = '\0';
-			nvlist_add_string(benv, GRUB_ENVMAP, be->vbe_bootenv);
+			nvlist_add_string(benv, ZFS_BE_GRUB_ENVMAP, be->vbe_bootenv);
 		}
 		break;
 
-	case VB_NVLIST:
+	case ZFS_BE_VERSION_NVLIST:
 		benv = nvlist_import(be->vbe_bootenv, sizeof(be->vbe_bootenv));
 		break;
 
@@ -1904,8 +1904,8 @@ vdev_read_bootenv(vdev_t *vdev)
 				nvlist_add_string(benv, FREEBSD_BOOTONCE,
 				    command);
 			else
-				nvlist_add_uint64(benv, BOOTENV_VERSION,
-				    VB_NVLIST);
+				nvlist_add_uint64(benv, ZFS_BE_VERSION,
+				    ZFS_BE_VERSION_NVLIST);
 		}
 		break;
 	}
